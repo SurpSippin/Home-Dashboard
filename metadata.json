@@ -1,7 +1,7 @@
 {
   "name": "Starrett Residence Smart Cutout",
   "description": "Interactive 3D architectural cutaway of a Southern brick home and backyard pool pavilion with real-time climate, lighting, pool equipment, and smart device controls.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["microphone"],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]

@@ -8,6 +8,7 @@ import {
   Lamp,
   Lock,
   LockOpen,
+  Mic,
   Minus,
   Moon,
   Plus,
@@ -77,6 +78,9 @@ interface SmartHomeHUDProps {
   onUpdateDevices: (patch: Partial<DevicesState>) => void;
   powerBreakdown: PowerBreakdown;
   energyHistory: EnergyHistoryPoint[];
+  voiceOpen: boolean;
+  voiceListening: boolean;
+  onToggleVoice: () => void;
 }
 
 export const SmartHomeHUD: React.FC<SmartHomeHUDProps> = ({
@@ -108,6 +112,9 @@ export const SmartHomeHUD: React.FC<SmartHomeHUDProps> = ({
   onUpdateDevices,
   powerBreakdown,
   energyHistory,
+  voiceOpen,
+  voiceListening,
+  onToggleVoice,
 }) => {
   const [energyFilter, setEnergyFilter] = useState<'all' | 'hvac' | 'pool' | 'lighting'>('all');
 
@@ -215,6 +222,22 @@ export const SmartHomeHUD: React.FC<SmartHomeHUDProps> = ({
               {powerBreakdown.totalKw.toFixed(1)} kW
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={onToggleVoice}
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              voiceListening
+                ? 'bg-rose-500 border-rose-400 text-white'
+                : voiceOpen
+                  ? 'bg-sky-500/20 border-sky-400/60 text-sky-200'
+                  : 'bg-[#151b26] border-slate-800 text-slate-200 hover:text-white hover:border-slate-600'
+            }`}
+            title="Voice Control Assistant"
+          >
+            <Mic className="w-3.5 h-3.5" />
+            <span>{voiceListening ? 'Listening' : 'Voice'}</span>
+          </button>
         </div>
       </header>
 

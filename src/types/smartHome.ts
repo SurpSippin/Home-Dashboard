@@ -19,6 +19,29 @@ export interface EnergyHistoryPoint {
   totalKw: number;
 }
 
+export type WeatherConditionKind = 'clear' | 'partly-cloudy' | 'cloudy' | 'rain' | 'storm';
+
+export interface WeatherForecastDay {
+  label: string;
+  highTemp: number;
+  lowTemp: number;
+  condition: WeatherConditionKind;
+}
+
+export interface WeatherData {
+  locationLabel: string;
+  temperatureF: number;
+  feelsLikeF: number;
+  humidity: number;
+  windMph: number;
+  uvIndex: number;
+  conditionLabel: string;
+  conditionKind: WeatherConditionKind;
+  isLiveApi: boolean;
+  updatedAt: string;
+  forecast: WeatherForecastDay[];
+}
+
 export type HvacZoneId = 'living' | 'master' | 'east';
 export type HvacMode = 'cool' | 'heat' | 'auto' | 'off';
 

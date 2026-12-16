@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SceneViewport, type ScenePinConfig } from './components/SceneViewport';
 import { SmartHomeHUD } from './components/SmartHomeHUD';
+import { WeatherCard } from './components/WeatherCard';
+import { VoiceControlDrawer } from './components/VoiceControlDrawer';
+import { useLocalWeather } from './hooks/useLocalWeather';
+import { useVoiceControl } from './hooks/useVoiceControl';
 import {
   BLUEPRINT_ROOMS,
   CAMERA_PRESETS,
@@ -53,7 +57,10 @@ const INITIAL_ZONES: Record<HvacZoneId, HvacZoneState> = {
 };
 
 export default function App() {
+  const { weather, loading: weatherLoading, usingGeolocation, requestMyLocation, refresh: refreshWeather } =
+    useLocalWeather();
   const [dockOpen, setDockOpen] = useState(true);
+  const [voiceOpen, setVoiceOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<DockTab>('pool');
   const [cutawayMode, setCutawayMode] = useState<CutawayMode>('cutaway');
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('twilight');
@@ -247,6 +254,30 @@ export default function App() {
   const handleUpdateDevices = useCallback((patch: Partial<DevicesState>) => {
     setDevices((prev) => ({ ...prev, ...patch }));
   }, []);
+
+  const handleSetZoneTarget = useCallback((id: HvacZoneId, temp: number) => {
+    setZones((prev) => ({
+      ...prev,
+      [id]: { ...prev[id], targetTemp: Math.min(82, Math.max(62, temp)) },
+    }));
+  }, []);
+
+  const voice = useVoiceControl({
+    onUpdatePool: handleUpdatePool,
+    onSetZoneTarget: handleSetZoneTarget,
+    onSetZoneMode: handleUpdateZoneMode,
+    onUpdateLighting: handleUpdateLighting,
+    onApplyLightingPreset: handleApplyLightingPreset,
+    onUpdateDevices: handleUpdateDevices,
+    onCutawayChange: setCutawayMode,
+    onTimeOfDayChange: setTimeOfDay,
+    onSelectCamera: handleSelectCamera,
+    onSelectRoom: handleSelectRoom,
+    onTabChange: setActiveTab,
+    onSetThermal: setShowThermal,
+    onSetPins: setShowPins,
+    onSetDockOpen: setDockOpen,
+  });
 
   // Live 3D Device Status Pins mapped to physical architectural coordinates
   const pins = useMemo<ScenePinConfig[]>(() => {
@@ -511,6 +542,32 @@ export default function App() {
         onUpdateDevices={handleUpdateDevices}
         powerBreakdown={powerBreakdown}
         energyHistory={energyHistory}
+        voiceOpen={voiceOpen}
+        voiceListening={voice.listening}
+        onToggleVoice={() => setVoiceOpen((v) => !v)}
+      />
+
+      <WeatherCard
+        weather={weather}
+        loading={weatherLoading}
+        usingGeolocation={usingGeolocation}
+        onRefresh={refreshWeather}
+        onRequestLocation={requestMyLocation}
+      />
+
+      <VoiceControlDrawer
+        open={voiceOpen}
+        onClose={() => setVoiceOpen(false)}
+        supported={voice.supported}
+        listening={voice.listening}
+        transcript={voice.transcript}
+        statusMessage={voice.statusMessage}
+        lastMatched={voice.lastMatched}
+        errorMessage={voice.errorMessage}
+        voiceFeedbackEnabled={voice.voiceFeedbackEnabled}
+        onToggleVoiceFeedback={() => voice.setVoiceFeedbackEnabled((v) => !v)}
+        onToggleListening={voice.toggleListening}
+        onRunCommand={voice.runCommand}
       />
     </main>
   );
